@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+model api_keys {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt  DateTime @db.Date
+  keyHash    String   @unique
+  /// Could not determine type: the field only had null or empty values in the sample set.
+  lastUsedAt Json?
+  prefix     String
+  userId     String   @unique @db.ObjectId
+}
+
+model billing_details {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  addressLine1 String
+  addressLine2 String?
+  city         String
+  country      String
+  createdAt    DateTime @db.Date
+  email        String
+  fullName     String
+  /// Could not determine type: the field only had null or empty values in the sample set.
+  gstNumber    Json?
+  isBusiness   Boolean
+  phone        String
+  postalCode   String
+  state        String
+  updatedAt    DateTime @db.Date
+  userId       String   @unique @db.ObjectId
+}
+
+model contacts {
+  id String @id @default(auto()) @map("_id") @db.ObjectId
+}
+
+model domains {
+  id                String   @id @default(auto()) @map("_id") @db.ObjectId
+  active            Boolean
+  createdAt         DateTime @db.Date
+  hostname          String   @unique
+  isRoot            Boolean
+  lastCheckedAt     DateTime @db.Date
+  routingVerified   Boolean
+  txtVerified       Boolean
+  updatedAt         DateTime @db.Date
+  userId            String   @db.ObjectId
+  verificationToken String
+  verified          Boolean
+
+  @@index([userId])
+}
+
+model orders {
+  id                  String   @id @default(auto()) @map("_id") @db.ObjectId
+  amount              BigInt
+  billingAddressLine1 String
+  billingAddressLine2 String?
+  billingCity         String
+  billingCountry      String
+  billingCycle        String
+  billingEmail        String
+  billingName         String
+  billingPhone        String
+  billingPostalCode   String
+  billingState        String
+  createdAt           DateTime @db.Date
+  currency            String
+  dodoPaymentId       String?
+  dodoSessionId       String?
+  gateway             String?
+  /// Could not determine type: the field only had null or empty values in the sample set.
+  gstNumber           Json?
+  isBusiness          Boolean
+  merchantOrderId     String   @unique
+  phonePeOrderId      String?
+  plan                String
+  razorpayOrderId     String?
+  status              String
+  updatedAt           DateTime @db.Date
+  userId              String   @db.ObjectId
+
+  @@index([userId])
+}
+
+model subscriptions {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  billingCycle     String
+  createdAt        DateTime @db.Date
+  currentPeriodEnd DateTime @db.Date
+  plan             String
+  status           String
+  updatedAt        DateTime @db.Date
+  userId           String   @unique @db.ObjectId
+}
+
+model urls {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  clicks      BigInt
+  createdAt   DateTime @db.Date
+  customAlias String?
+  originalUrl String
+  shortCode   String   @unique
+  updatedAt   DateTime @db.Date
+  /// Could not determine type: the field only had null or empty values in the sample set.
+  userId      Json?
+
+  @@index([userId])
+}
+
+model users {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt    DateTime @db.Date
+  email        String   @unique
+  googleId     String?  @unique
+  image        String?
+  name         String
+  passwordHash String?
+  updatedAt    DateTime @db.Date
+}
