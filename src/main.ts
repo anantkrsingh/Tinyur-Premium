@@ -1,20 +1,22 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module';
-import { RequestMethod, ValidationPipe } from '@nestjs/common';
+import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
 
-  // short links live at the root (/abc123), everything else under /api
-  app.setGlobalPrefix('api', {
-    exclude: [{ path: ':code', method: RequestMethod.GET }],
+  app.enableCors({
+    origin: process.env.CORS_ORIGIN ?? 'http://localhost:3000',
+    credentials: true,
   });
 
-  app.useGlobalPipes(new ValidationPipe(
-    {
-      whitelist: true,forbidNonWhitelisted:true,transform:true
-    }
-  ));
-  await app.listen(process.env.PORT ?? 3000,'0.0.0.0');
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
+  await app.listen(process.env.PORT ?? 3000, '0.0.0.0');
 }
 bootstrap();

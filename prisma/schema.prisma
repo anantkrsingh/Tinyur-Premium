@@ -90,28 +90,49 @@ model orders {
 }
 
 model subscriptions {
-  id               String   @id @default(auto()) @map("_id") @db.ObjectId
-  billingCycle     String
-  createdAt        DateTime @db.Date
-  currentPeriodEnd DateTime @db.Date
+  id               String    @id @default(auto()) @map("_id") @db.ObjectId
+  billingCycle     String?
+  createdAt        DateTime  @db.Date
+  currentPeriodEnd DateTime? @db.Date
   plan             String
   status           String
-  updatedAt        DateTime @db.Date
-  userId           String   @unique @db.ObjectId
+  updatedAt        DateTime  @db.Date
+  userId           String    @unique @db.ObjectId
 }
 
 model urls {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  clicks      BigInt
-  createdAt   DateTime @db.Date
+  clicks      BigInt   @default(0)
+  createdAt   DateTime @default(now()) @db.Date
   customAlias String?
   originalUrl String
+  prefix      String?
   shortCode   String   @unique
-  updatedAt   DateTime @db.Date
-  /// Could not determine type: the field only had null or empty values in the sample set.
-  userId      Json?
+  updatedAt   DateTime @updatedAt @db.Date
+  userId      String?  @db.ObjectId
 
   @@index([userId])
+  @@index([prefix, shortCode])
+  @@index([prefix, customAlias])
+}
+
+model click_events {
+  id         String   @id @default(auto()) @map("_id") @db.ObjectId
+  urlId      String   @db.ObjectId
+  userId     String?  @db.ObjectId
+  prefix     String?
+  country    String   @default("unknown")
+  region     String?
+  city       String?
+  deviceType String   @default("unknown")
+  os         String   @default("unknown")
+  browser    String   @default("unknown")
+  referrer   String?
+  ipHash     String?
+  createdAt  DateTime @default(now()) @db.Date
+
+  @@index([urlId, createdAt])
+  @@index([userId, createdAt])
 }
 
 model users {
