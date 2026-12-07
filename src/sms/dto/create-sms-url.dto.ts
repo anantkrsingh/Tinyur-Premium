@@ -18,4 +18,8 @@ export class CreateSmsUrlDto {
       'customAlias must be 2-30 characters (letters, numbers, hyphens, or underscores)',
   })
   customAlias?: string;
+
+  @IsOptional()
+  @IsString()
+  domainId?: string;
 }

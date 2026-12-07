@@ -56,13 +56,30 @@ let SmsService = class SmsService {
         }
         await this.redis.del(...keys).catch(() => { });
     }
-    formatUrl(u) {
+    async resolveDomainHostname(userId, domainId) {
+        if (!domainId)
+            return null;
+        if (!/^[a-f\d]{24}$/i.test(domainId)) {
+            throw new common_1.BadRequestException("That domain isn't available.");
+        }
+        const domain = await this.prisma.domains.findFirst({
+            where: { id: domainId, userId, verified: true, active: true },
+            select: { id: true, hostname: true },
+        });
+        if (!domain) {
+            throw new common_1.BadRequestException("That domain isn't available.");
+        }
+        return domain;
+    }
+    formatUrl(u, domainHostname = null) {
         const code = u.customAlias || u.shortCode;
         return {
             id: u.id,
             prefix: u.prefix,
             shortCode: u.shortCode,
             customAlias: u.customAlias,
+            domainId: u.domainId,
+            domainHostname,
             path: u.prefix ? `/${u.prefix}/${code}` : `/${code}`,
             originalUrl: u.originalUrl,
             clicks: Number(u.clicks),
@@ -72,6 +89,7 @@ let SmsService = class SmsService {
     }
     async create(userId, dto) {
         const prefix = this.normalizePrefix(dto.prefix);
+        const domain = await this.resolveDomainHostname(userId, dto.domainId);
         if (dto.customAlias) {
             const existingAlias = await this.prisma.urls.findFirst({
                 where: {
@@ -108,20 +126,28 @@ let SmsService = class SmsService {
                 prefix,
                 shortCode,
                 customAlias: dto.customAlias ?? null,
+                domainId: domain?.id ?? null,
                 userId,
             },
         });
-        return this.formatUrl(created);
+        return this.formatUrl(created, domain?.hostname ?? null);
     }
     async list(userId) {
-        const urls = await this.prisma.urls.findMany({
-            where: {
-                userId,
-                prefix: { not: null },
-            },
-            orderBy: { createdAt: 'desc' },
-        });
-        return urls.map((u) => this.formatUrl(u));
+        const [urls, domains] = await Promise.all([
+            this.prisma.urls.findMany({
+                where: {
+                    userId,
+                    prefix: { not: null },
+                },
+                orderBy: { createdAt: 'desc' },
+            }),
+            this.prisma.domains.findMany({
+                where: { userId },
+                select: { id: true, hostname: true },
+            }),
+        ]);
+        const domainMap = new Map(domains.map((d) => [d.id, d.hostname]));
+        return urls.map((u) => this.formatUrl(u, u.domainId ? (domainMap.get(u.domainId) ?? null) : null));
     }
     async update(userId, id, dto) {
         if (!/^[a-f\d]{24}$/i.test(id)) {
@@ -150,17 +176,20 @@ let SmsService = class SmsService {
                 throw new common_1.ConflictException(`Alias "${nextAlias}" is already in use under prefix "${nextPrefix}"`);
             }
         }
+        const nextDomainId = dto.domainId !== undefined ? dto.domainId || null : existing.domainId;
+        const domain = await this.resolveDomainHostname(userId, nextDomainId);
         const updated = await this.prisma.urls.update({
             where: { id: existing.id },
             data: {
                 originalUrl: dto.originalUrl ?? existing.originalUrl,
                 prefix: nextPrefix,
                 customAlias: nextAlias,
+                domainId: domain?.id ?? null,
             },
         });
         await this.invalidateCache(existing.prefix, existing.shortCode, existing.customAlias);
         await this.invalidateCache(updated.prefix, updated.shortCode, updated.customAlias);
-        return this.formatUrl(updated);
+        return this.formatUrl(updated, domain?.hostname ?? null);
     }
     async remove(userId, id) {
         if (!/^[a-f\d]{24}$/i.test(id)) {

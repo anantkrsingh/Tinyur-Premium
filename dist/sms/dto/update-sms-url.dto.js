@@ -15,6 +15,7 @@ class UpdateSmsUrlDto {
     originalUrl;
     prefix;
     customAlias;
+    domainId;
 }
 exports.UpdateSmsUrlDto = UpdateSmsUrlDto;
 __decorate([
@@ -38,4 +39,9 @@ __decorate([
     }),
     __metadata("design:type", String)
 ], UpdateSmsUrlDto.prototype, "customAlias", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], UpdateSmsUrlDto.prototype, "domainId", void 0);
 //# sourceMappingURL=update-sms-url.dto.js.map

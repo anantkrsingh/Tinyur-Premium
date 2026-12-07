@@ -8,12 +8,15 @@ export declare class SmsService {
     constructor(prisma: PrismaService, redis: RedisService);
     private normalizePrefix;
     private invalidateCache;
+    private resolveDomainHostname;
     private formatUrl;
     create(userId: string, dto: CreateSmsUrlDto): Promise<{
         id: string;
         prefix: string | null;
         shortCode: string;
         customAlias: string | null;
+        domainId: string | null;
+        domainHostname: string | null;
         path: string;
         originalUrl: string;
         clicks: number;
@@ -25,6 +28,8 @@ export declare class SmsService {
         prefix: string | null;
         shortCode: string;
         customAlias: string | null;
+        domainId: string | null;
+        domainHostname: string | null;
         path: string;
         originalUrl: string;
         clicks: number;
@@ -36,6 +41,8 @@ export declare class SmsService {
         prefix: string | null;
         shortCode: string;
         customAlias: string | null;
+        domainId: string | null;
+        domainHostname: string | null;
         path: string;
         originalUrl: string;
         clicks: number;

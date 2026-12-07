@@ -10,6 +10,8 @@ export declare class SmsController {
         prefix: string | null;
         shortCode: string;
         customAlias: string | null;
+        domainId: string | null;
+        domainHostname: string | null;
         path: string;
         originalUrl: string;
         clicks: number;
@@ -21,6 +23,8 @@ export declare class SmsController {
         prefix: string | null;
         shortCode: string;
         customAlias: string | null;
+        domainId: string | null;
+        domainHostname: string | null;
         path: string;
         originalUrl: string;
         clicks: number;
@@ -32,6 +36,8 @@ export declare class SmsController {
         prefix: string | null;
         shortCode: string;
         customAlias: string | null;
+        domainId: string | null;
+        domainHostname: string | null;
         path: string;
         originalUrl: string;
         clicks: number;

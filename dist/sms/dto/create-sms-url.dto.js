@@ -15,6 +15,7 @@ class CreateSmsUrlDto {
     originalUrl;
     prefix;
     customAlias;
+    domainId;
 }
 exports.CreateSmsUrlDto = CreateSmsUrlDto;
 __decorate([
@@ -36,4 +37,9 @@ __decorate([
     }),
     __metadata("design:type", String)
 ], CreateSmsUrlDto.prototype, "customAlias", void 0);
+__decorate([
+    (0, class_validator_1.IsOptional)(),
+    (0, class_validator_1.IsString)(),
+    __metadata("design:type", String)
+], CreateSmsUrlDto.prototype, "domainId", void 0);
 //# sourceMappingURL=create-sms-url.dto.js.map

@@ -105,6 +105,7 @@ model urls {
   clicks      BigInt   @default(0)
   createdAt   DateTime @default(now()) @db.Date
   customAlias String?
+  domainId    String?  @db.ObjectId
   originalUrl String
   prefix      String?
   shortCode   String   @unique
