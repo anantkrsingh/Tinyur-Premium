@@ -18,7 +18,7 @@ type CachedUrl = {
   prefix?: string | null;
 };
 
-// TTL-only invalidation for standard links; SMS links invalidate on update/delete.
+// TTL-only invalidation for standard links; prefixed links invalidate on update/delete.
 const TTL_SECONDS = 3600;
 
 @Controller()

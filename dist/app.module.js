@@ -8,27 +8,19 @@ var __decorate = (this && this.__decorate) || function (decorators, target, key,
 Object.defineProperty(exports, "__esModule", { value: true });
 exports.AppModule = void 0;
 const common_1 = require("@nestjs/common");
+const config_1 = require("@nestjs/config");
 const app_controller_1 = require("./app.controller");
 const app_service_1 = require("./app.service");
-const config_1 = require("@nestjs/config");
 const prisma_module_1 = require("./prisma/prisma.module");
 const urls_controller_1 = require("./urls/urls.controller");
 const redis_service_1 = require("./redis/redis.service");
-const auth_module_1 = require("./auth/auth.module");
 const analytics_module_1 = require("./analytics/analytics.module");
-const sms_module_1 = require("./sms/sms.module");
 let AppModule = class AppModule {
 };
 exports.AppModule = AppModule;
 exports.AppModule = AppModule = __decorate([
     (0, common_1.Module)({
-        imports: [
-            config_1.ConfigModule.forRoot({ isGlobal: true }),
-            prisma_module_1.PrismaModule,
-            auth_module_1.AuthModule,
-            analytics_module_1.AnalyticsModule,
-            sms_module_1.SmsModule,
-        ],
+        imports: [config_1.ConfigModule.forRoot({ isGlobal: true }), prisma_module_1.PrismaModule, analytics_module_1.AnalyticsModule],
         controllers: [app_controller_1.AppController, urls_controller_1.UrlsController],
         providers: [app_service_1.AppService, redis_service_1.RedisService],
     })
