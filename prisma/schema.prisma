@@ -111,10 +111,28 @@ model urls {
   shortCode   String   @unique
   updatedAt   DateTime @updatedAt @db.Date
   userId      String?  @db.ObjectId
+  // Campaign labels and disabled state, owned by the Next.js app.
+  campaignId  String?   @db.ObjectId
+  channel     String?
+  partner     String?
+  placement   String?
+  disabledAt  DateTime? @db.Date
 
   @@index([userId])
   @@index([prefix, shortCode])
   @@index([prefix, customAlias])
+}
+
+/// Owned by the Next.js app; read-only here.
+model campaigns {
+  id            String    @id @default(auto()) @map("_id") @db.ObjectId
+  userId        String    @db.ObjectId
+  name          String
+  registrations Boolean   @default(false)
+  enquiries     Boolean   @default(false)
+  disabledAt    DateTime? @db.Date
+
+  @@index([userId])
 }
 
 model click_events {
@@ -130,6 +148,13 @@ model click_events {
   browser    String   @default("unknown")
   referrer   String?
   ipHash     String?
+  campaignId    String?  @db.ObjectId
+  channel       String?
+  partner       String?
+  placement     String?
+  attributionId String?
+  registrations Boolean?
+  enquiries     Boolean?
   createdAt  DateTime @default(now()) @db.Date
 
   @@index([urlId, createdAt])
